@@ -520,6 +520,7 @@
         <p class="meta">بواسطة ${esc(p.author || 'طالب')} · ${esc(fmtDate(p.date))}</p>
         ${(p.files || []).length ? `<div class="files">${p.files.map((f) => `<div class="file-row"><span class="tile ${fileTile(f.ext)}">${esc((f.ext || 'file').slice(0, 4).toUpperCase())}</span><div class="grow"><b dir="auto">${esc(f.name)}</b><small>${fmtSize(f.size || 0)}</small></div><button type="button" class="btn sm ghost" data-file="${esc(f.k)}" data-ext="${esc(f.ext)}" data-name="${esc(f.name)}">${VIEWABLE.includes(f.ext) ? 'فتح' : 'تنزيل'}</button></div>`).join('')}</div>` : ''}
         ${link ? `<p class="link-line"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">فتح رابط المشروع</a></p>` : ''}
+        ${/drive\.google\.com|docs\.google\.com/.test(link) ? `<p class="link-line"><button type="button" class="btn sm" data-pres="${esc(link.replace(/\/(view|edit).*$/, '/preview'))}">⛶ تكبير العرض</button></p>` : ''}
         <div class="card-foot">${stars(p.id)}<span class="rating-line" data-avg>${ratingText(avgOf(p.id))}</span></div>
         ${owner ? '<div class="card-foot"><button type="button" class="btn ghost sm" data-del>حذف مشروعي</button></div>' : ''}
       </div>
@@ -738,40 +739,33 @@
     if (page !== 'login' && page !== 'subjects') { initShell(); initSearch(); }
     PAGES[page]?.();
   });
+  (() => {
+  const modal = document.getElementById('presModal');
+  if (!modal) return;
+  const body = document.getElementById('presBody');
+  const box = modal.querySelector('.pres-box');
+
+  const openPres = (src) => {
+    body.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.allowFullscreen = true;
+    f.setAttribute('allow', 'fullscreen; autoplay');
+    body.appendChild(f);
+    modal.hidden = false;
+  };
+  const closePres = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    modal.hidden = true;
+    body.innerHTML = '';
+  };
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pres]');
+    if (b) openPres(b.dataset.pres);
+  });
+  document.getElementById('presClose').onclick = closePres;
+  document.getElementById('presFs').onclick = () => (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closePres(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closePres(); });
 })();
-const modal = document.getElementById('presModal');
-const body  = document.getElementById('presBody');
-
-function openPres(el) {
-  body.innerHTML = '';
-  const big = el.cloneNode(true);
-  big.removeAttribute('width');
-  big.removeAttribute('height');
-  if (big.tagName === 'IFRAME') {
-    big.setAttribute('allowfullscreen', '');
-    big.setAttribute('allow', 'fullscreen; autoplay');
-  }
-  if (big.tagName === 'VIDEO') big.controls = true;
-  body.appendChild(big);
-  modal.hidden = false;
-}
-
-function closePres() {
-  if (document.fullscreenElement) document.exitFullscreen();
-  modal.hidden = true;
-  body.innerHTML = '';   // يوقف الصوت والفيديو
-}
-
-// فتح النافذة عند الضغط على العرض داخل الكارت
-document.addEventListener('click', (e) => {
-  const media = e.target.closest('.project-card iframe, .project-card video, .project-card .preview');
-  if (media) openPres(media);
-});
-
-document.getElementById('presClose').onclick = closePres;
-document.getElementById('presFs').onclick = () => {
-  const box = document.querySelector('.pres-box');
-  (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
-};
-modal.addEventListener('click', (e) => { if (e.target === modal) closePres(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closePres(); });
