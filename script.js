@@ -739,4 +739,3 @@
     PAGES[page]?.();
   });
 })();
-(function(){var s=document.createElement('script');s.src='doctor.js';document.head.appendChild(s);})();
