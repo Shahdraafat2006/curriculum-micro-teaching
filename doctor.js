@@ -4,7 +4,7 @@
 (() => {
   'use strict';
 
-  const DOCTOR_PASSWORD = 'change-me-123'; // غيّري كلمة المرور هنا
+  const DOCTOR_PASSWORD = 'dr,naglaa510;
   const SUBJECTS = {                        // لازم نفس مفاتيح SUBJECTS في script.js
     curriculum: 'Curriculum and their organization (المستوى الأول)',
     micro: 'Micro Teaching (المستوى الثاني)',
