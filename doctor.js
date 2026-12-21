@@ -3,7 +3,7 @@
    NOTE: front-end only. This hides the switch from students; it is not real security. */
 (() => {
   'use strict';
-
+if (window.__dnDoctor) return; window.__dnDoctor = true;
   const DOCTOR_PASSWORD = 'drnaglaa@#510';
   const SUBJECTS = {                       
     curriculum: 'Curriculum and their organization (المستوى الأول)',
