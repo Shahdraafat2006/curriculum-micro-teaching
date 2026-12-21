@@ -739,3 +739,39 @@
     PAGES[page]?.();
   });
 })();
+const modal = document.getElementById('presModal');
+const body  = document.getElementById('presBody');
+
+function openPres(el) {
+  body.innerHTML = '';
+  const big = el.cloneNode(true);
+  big.removeAttribute('width');
+  big.removeAttribute('height');
+  if (big.tagName === 'IFRAME') {
+    big.setAttribute('allowfullscreen', '');
+    big.setAttribute('allow', 'fullscreen; autoplay');
+  }
+  if (big.tagName === 'VIDEO') big.controls = true;
+  body.appendChild(big);
+  modal.hidden = false;
+}
+
+function closePres() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  modal.hidden = true;
+  body.innerHTML = '';   // يوقف الصوت والفيديو
+}
+
+// فتح النافذة عند الضغط على العرض داخل الكارت
+document.addEventListener('click', (e) => {
+  const media = e.target.closest('.project-card iframe, .project-card video, .project-card .preview');
+  if (media) openPres(media);
+});
+
+document.getElementById('presClose').onclick = closePres;
+document.getElementById('presFs').onclick = () => {
+  const box = document.querySelector('.pres-box');
+  (box.requestFullscreen || box.webkitRequestFullscreen).call(box);
+};
+modal.addEventListener('click', (e) => { if (e.target === modal) closePres(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closePres(); });
